@@ -1,4 +1,7 @@
 
+import logging
+import os
+
 from pyspark.sql import SparkSession
 
 from src.pipeline import (
@@ -8,53 +11,89 @@ from src.pipeline import (
 )
 
 
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s"
+)
+
+logger = logging.getLogger(__name__)
+
+
 def main():
 
-    spark = (
-        SparkSession.builder
-        .appName("EcommerceBigDataPipeline")
-        .getOrCreate()
-    )
+    spark = None
 
-    # Read source data
-    orders_df = spark.read.option(
-        "header", True
-    ).option(
-        "inferSchema", True
-    ).csv("data/orders.csv")
+    try:
+        logger.info("Starting E-commerce Big Data Pipeline")
 
-    print("Raw record count:", orders_df.count())
+        spark = (
+            SparkSession.builder
+            .appName("EcommerceBigDataPipeline")
+            .getOrCreate()
+        )
 
-    # Remove duplicate orders
-    unique_df = remove_duplicates(orders_df)
+        input_path = "data/orders.csv"
 
-    print("Records after deduplication:", unique_df.count())
+        if not os.path.exists(input_path):
+            raise FileNotFoundError(
+                f"Input file not found: {input_path}"
+            )
 
-    # Separate valid and invalid records
-    valid_df, invalid_df = split_valid_and_invalid_orders(
-        unique_df
-    )
+        # Read source data
+        logger.info("Reading source data")
 
-    print("Valid records:", valid_df.count())
-    print("Invalid records:", invalid_df.count())
+        orders_df = spark.read.option(
+            "header", True
+        ).option(
+            "inferSchema", True
+        ).csv(input_path)
 
-    # Calculate revenue
-    revenue = calculate_total_revenue(valid_df)
+        raw_count = orders_df.count()
+        logger.info("Raw records: %s", raw_count)
 
-    print("Validated revenue:", revenue)
+        # Remove duplicates
+        unique_df = remove_duplicates(orders_df)
 
-    # Save outputs
-    valid_df.write.mode("overwrite").parquet(
-        "output/silver/orders"
-    )
+        unique_count = unique_df.count()
+        logger.info("Records after deduplication: %s", unique_count)
 
-    invalid_df.write.mode("overwrite").parquet(
-        "output/quarantine/orders"
-    )
+        # Validate records
+        valid_df, invalid_df = split_valid_and_invalid_orders(
+            unique_df
+        )
 
-    print("Pipeline completed successfully!")
+        valid_count = valid_df.count()
+        invalid_count = invalid_df.count()
 
-    spark.stop()
+        logger.info("Valid records: %s", valid_count)
+        logger.info("Invalid records: %s", invalid_count)
+
+        # Calculate revenue
+        revenue = calculate_total_revenue(valid_df)
+
+        logger.info("Validated revenue: %s", revenue)
+
+        # Save outputs
+        valid_df.write.mode("overwrite").parquet(
+            "output/silver/orders"
+        )
+
+        invalid_df.write.mode("overwrite").parquet(
+            "output/quarantine/orders"
+        )
+
+        logger.info("Parquet outputs saved successfully")
+        logger.info("Pipeline completed successfully")
+
+    except Exception:
+        logger.exception("Pipeline execution failed")
+        raise
+
+    finally:
+        if spark is not None:
+            spark.stop()
+            logger.info("Spark session stopped")
 
 
 if __name__ == "__main__":
