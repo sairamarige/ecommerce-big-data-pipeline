@@ -47,37 +47,9 @@ CSV / JSON Source Data
         v
    Business Analytics
 ```                                                                                                                                                                                                     
-flowchart TD
-    A["Source Data<br/>orders.csv<br/>customers.json<br/>products.csv"]
+## Project Architecture
 
-    B["Data Ingestion<br/>Python + PySpark"]
-
-    C["Bronze Layer<br/>Raw Data in Parquet"]
-
-    D["Silver Layer<br/>Cleaning + Deduplication<br/>Validation + Quarantine"]
-
-    E["Gold Layer<br/>Business Aggregations"]
-
-    F["City-wise Sales"]
-    G["Product Performance"]
-    H["Customer Revenue"]
-    I["Monthly Revenue"]
-
-    J["Data Quality Checks<br/>PySpark + Pytest"]
-
-    K["Business Insights<br/>Analytics and Reporting"]
-
-    A --> B --> C --> D --> E
-    D --> J
-    E --> F
-    E --> G
-    E --> H
-    E --> I
-    F --> K
-    G --> K
-    H --> K
-    I --> K
-
+![E-Commerce Big Data Pipeline Architecture](images/big-data-architecture.png)
 
 ## Dataset
 
