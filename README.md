@@ -101,18 +101,48 @@ The pipeline includes validation checks for:
 
 Pytest is used for testing analytical functions, alongside PySpark DataFrame validation checks.
 
-## How to Run
 
-1. Open the notebook in Google Colab.
-2. Install the required dependencies:
+## Installation
 
-```python
-!pip install -q pyspark==3.5.7 pytest
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/sairamarige/ecommerce-big-data-pipeline.git
+cd ecommerce-big-data-pipeline
 ```
 
-3. Run the notebook cells in order.
-4. Review the Bronze, Silver, and Gold outputs.
-5. Run the testing and validation sections.
+### 2. Create a virtual environment
+
+```bash
+python -m venv venv
+```
+
+Activate it on Windows:
+
+```powershell
+venv\Scripts\activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Run automated tests
+
+```bash
+python -m pytest tests/ -v
+```
+
+### 5. Run the pipeline
+
+```bash
+python -m src.main
+```
+
+
+
 
 ## Project Limitations
 
